@@ -1,0 +1,41 @@
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.idea/
+.vscode/
+*.iml
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Shell
+*.log
+run.log
+
+# Audio output (never commit user-generated MP3)
+*.mp3
+*.wav
+
+# Local config overrides
+.env
+.env.local
+*.local
+
+# Backup / temp
+*.bak
+*.tmp
+*.orig
+
+# Hermes skill runtime state (user's personal progress, NOT skill source)
+*.progress.json
+transcript.json
+
+# Reference docs that contain personal data per ADR-0002:
+# run-YYYY-MM-DD-*.md, realtime-*.md, full-reissue-*.md, text-only-reissue-*.md
+# are EXCLUDED at the source level — do not add them back here.
+# If you need to keep a personal log, put it OUTSIDE this repo.

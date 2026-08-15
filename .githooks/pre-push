@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Pre-push hook. Symlink this into .git/hooks/ or use `git config core.hooksPath .githooks`.
+# Runs bin/privacy-scan.sh before each push and aborts the push on any match.
+
+set -euo pipefail
+
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+
+if [[ -x "$REPO_ROOT/bin/privacy-scan.sh" ]]; then
+  "$REPO_ROOT/bin/privacy-scan.sh" "$REPO_ROOT"
+else
+  echo "⚠️  privacy-scan.sh not found or not executable at $REPO_ROOT/bin/"
+  echo "    Run: chmod +x bin/privacy-scan.sh"
+  exit 1
+fi
