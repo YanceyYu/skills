@@ -1,6 +1,20 @@
 # skills
 
-由 [@YanceyYu](https://github.com/YanceyYu) 维护的 Hermes 兼容 skill 集合。这些 skill 解决的是日常工作中"重复但有判断空间"的活儿 —— 把人类最常做的事自动化掉，但保留关键时刻的人工介入。
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+![Skills: 2](https://img.shields.io/badge/skills-2-brightgreen)
+![Cron-ready](https://img.shields.io/badge/cron-ready-orange)
+![Feishu delivery](https://img.shields.io/badge/feishu--delivery-blue)
+![TTS: edge-tts](https://img.shields.io/badge/TTS-edge--tts-purple)
+![Language: 中文](https://img.shields.io/badge/language-中文-red)
+
+由 [@YanceyYu](https://github.com/YanceyYu) 维护的 Hermes 兼容 skill 集合。把日常工作里"重复但有判断空间"的部分自动化掉，但保留关键时刻的人工介入。
+
+**解决的问题**：
+
+- 📰 **每天早晨自动整理 AI + 财经新闻**，5 分钟主播腔语音简报投到飞书 → [`daily-news-briefing`](./skills/daily-news-briefing/)（每日 07:00 cron）
+- 🎧 **把 epub / pdf 电子书自动转成通勤可听的章节摘要 MP3**，每天一章，自动续 → [`summary-audiobook`](./skills/summary-audiobook/)（每日 06:30 cron）
+
+两个 skill 都**自带隐私扫描**（`bin/privacy-scan.sh` + `.githooks/pre-push`），push 前自动拦截 PII / secrets / 飞书 chat ID。MIT license，Hermes 用户即装即用。
 
 ## 这是什么
 
@@ -162,3 +176,9 @@ bash bin/privacy-scan.sh
 ## 许可证
 
 [MIT](./LICENSE)。作者 [@YanceyYu](https://github.com/YanceyYu)。
+
+## 🔍 Tags
+
+`hermes-agent` · `ai-agent` · `claude` · `summarization` · `tts` · `cron` · `feishu` · `lark` · `ebook` · `audiobook` · `chinese-nlp` · `edge-tts` · `obsidian`
+
+点任意 tag 进入 GitHub 同类项目搜索。
