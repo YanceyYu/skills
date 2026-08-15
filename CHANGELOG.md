@@ -2,9 +2,9 @@
 
 All notable changes to this repo are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.0.0] - 2026-08-15
 
-### Initial public release (pending)
+### Initial public release
 
 First time this repo is published to GitHub. The two skills bundled here have been in personal use for several months; this is the first open-source release.
 
@@ -15,5 +15,6 @@ First time this repo is published to GitHub. The two skills bundled here have be
 - Top-level `LICENSE` (MIT), `README.md`, `CONTRIBUTING.md`, `.gitignore`
 
 ### Notes
-- Initial visibility: **private**. Public-flip happens after a review period.
+- Initial visibility: **public**. Published directly (no private preview period).
 - The commit history of this repo starts at this initial release; per-skill development history that contains personal information stays in the author's private pre-publication archive.
+- `fix:` commit `ebab97c` immediately follows the initial release to apply post-upload cleanup (Q1-Q6 / W1-W2 from the security + quality review pass).
