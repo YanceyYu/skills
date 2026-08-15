@@ -6,21 +6,40 @@
 set -euo pipefail
 
 ROOT="${1:-.}"
+# Resolve ROOT to absolute path so `find` outputs absolute paths (required
+# for the SELF-exclusion grep to work reliably below).
+case "$ROOT" in
+  /*) ;;
+  *)  ROOT="$(cd "$ROOT" && pwd)" ;;
+esac
 # Patterns that must NEVER appear in tracked files.
 # Anchored to "obvious PII shape" so we don't false-positive on "Documents" etc.
+# Note: explicit `<name>` / `<you>` placeholders in docs that TEACH the rule
+# are tolerated (we match the real path shape, not the placeholder).
 PATTERNS=(
-  '/Users/yancey'                 # macOS user home
-  '/Users/[^/[:space:]]+'         # any macOS user home (defensive)
-  '/home/yancey'                  # Linux variant (defensive)
-  'oc_[0-9a-f]{20,}'              # Feishu chat IDs
+  '(^|[^A-Za-z0-9])/Users/[a-z][a-z0-9._-]+/'   # macOS user home (anchored to start of path)
+  '(^|[^A-Za-z0-9])/home/[a-z][a-z0-9._-]+/'    # Linux user home (anchored to start of path)
+  '/Users/yancey/'                # explicit hard-coded personal username (defensive)
+  'oc_[0-9a-f]{20,}'            # Feishu chat IDs
   '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.(com|org|net|io|me)'  # email addresses
-  'sk-[A-Za-z0-9]{20,}'           # OpenAI / Anthropic style API keys
-  'ghp_[A-Za-z0-9]{30,}'          # GitHub personal access tokens
-  'xox[baprs]-[A-Za-z0-9-]+'      # Slack tokens
+  'sk-[A-Za-z0-9]{20,}'         # OpenAI / Anthropic style API keys
+  'ghp_[A-Za-z0-9]{30}'         # GitHub personal access tokens
+  'xox[baprs]-[A-Za-z0-9-]+'    # Slack tokens
 )
 
 FAILED=0
-SCAN_TARGETS=$(find "$ROOT/skills" -type f \( -name '*.md' -o -name '*.sh' -o -name '*.py' -o -name '*.yaml' -o -name '*.yml' -o -name '*.json' \) 2>/dev/null || true)
+# Scan all markdown / shell / python / yaml / json files in the repo,
+# EXCEPT under .git/ (which is not user-authored content) and EXCEPT
+# this script itself (which contains the pattern definitions as
+# literal text and would otherwise self-trigger). This catches PII /
+# secrets in top-level docs (README.md, CONTRIBUTING.md, CHANGELOG.md),
+# in the git-hooks tools (.githooks/), and in any future skill
+# subdirs the user might add.
+SELF="$(cd "$(dirname "$0")" && pwd)/$(basename "$0")"
+SCAN_TARGETS=$(find "$ROOT" \
+  -path "$ROOT/.git" -prune -o \
+  -type f \( -name '*.md' -o -name '*.sh' -o -name '*.py' -o -name '*.yaml' -o -name '*.yml' -o -name '*.json' \) \
+  -print 2>/dev/null | grep -v -F "$SELF" | grep -v '^$' || true)
 
 for p in "${PATTERNS[@]}"; do
   HITS=$(echo "$SCAN_TARGETS" | xargs grep -lEn "$p" 2>/dev/null || true)

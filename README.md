@@ -2,8 +2,6 @@
 
 由 [@YanceyYu](https://github.com/YanceyYu) 维护的 Hermes 兼容 skill 集合。这些 skill 解决的是日常工作中"重复但有判断空间"的活儿 —— 把人类最常做的事自动化掉，但保留关键时刻的人工介入。
 
-> ⚠️ **本仓库首次发布为 private**（见 [CHANGELOG.md](./CHANGELOG.md)）。如果你早期 fork 过 private 版本，请在 public 切换后重新拉取。
-
 ## 这是什么
 
 一个 monorepo，装着几个独立可用的 Hermes skill。每个 skill 是一个独立的目录，含自己的 `SKILL.md`（agent 加载格式）、`scripts/`（可执行代码）、`references/`（方法论文档）。
@@ -49,12 +47,13 @@ ln -s ~/.hermes/skills/yanceyyu-skills/skills/summary-audiobook ~/.hermes/skills
 
 ### 2. 跑依赖检查
 
-每个 skill 都有自己的 `scripts/preflight.sh`，会检查 PATH 工具、环境变量、目标目录是否就位：
+`summary-audiobook` 有 `scripts/preflight.sh` 检查 PATH 工具、环境变量、目标目录是否就位：
 
 ```bash
 bash skills/summary-audiobook/scripts/preflight.sh
-bash skills/daily-news-briefing/scripts/preflight.sh
 ```
+
+`daily-news-briefing` 没有 preflight——它的依赖是 LLM 调用 + Edge TTS + feishu 投递，由 cron 任务自身在首次 tick 时按需报错并提示。
 
 两个 skill 共同依赖：
 
@@ -136,7 +135,7 @@ hermes cron remove <job_id>
 
 ## 隐私保护
 
-这个仓库**绝对不能**包含个人数据、API key、或绝对文件系统路径。`bin/privacy-scan.sh` 已经被配置成 **pre-push hook**（通过 `.githooks/`），会在 push 之前拦截任何匹配以下模式的提交：
+这个仓库**绝对不能**包含个人数据、API key、或绝对文件系统路径。`bin/privacy-scan.sh` 是一个可手动运行的扫描脚本（运行 `bash bin/privacy-scan.sh`），并通过 `.githooks/pre-push` 在 push 时自动执行——**自动执行需要先启用**：运行 `git config core.hooksPath .githooks` 一次。启用后，pre-push hook 会拦截任何匹配以下模式的提交：
 
 - `/Users/<name>/` 或 `/home/<name>/` 路径
 - 飞书 chat ID（`oc_*`）

@@ -35,7 +35,28 @@ run.log
 *.progress.json
 transcript.json
 
-# Reference docs that contain personal data per ADR-0002:
-# run-YYYY-MM-DD-*.md, realtime-*.md, full-reissue-*.md, text-only-reissue-*.md
-# are EXCLUDED at the source level — do not add them back here.
-# If you need to keep a personal log, put it OUTSIDE this repo.
+# Personal dated run logs (never commit, see comment block below).
+# Pattern: files matching `<verb>-YYYY-MM-DD-<anything>.md` where the
+# verb is one of `run`, `realtime-run`, `realtime-long-briefing`,
+# `text-only-reissue`, `full-reissue`. Skill templates use the same
+# verbs but with descriptive suffixes (e.g. `run-2026-08-07-long-briefing.md`)
+# so the rule below only excludes the bare-date forms.
+run-[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].md
+run-[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]-*.md
+realtime-run-[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].md
+realtime-run-[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]-*.md
+realtime-long-briefing-[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].md
+text-only-reissue-[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].md
+text-only-reissue-[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]-*.md
+full-reissue-[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].md
+full-reissue-[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]-*.md
+# Personal run logs (date-stamped) MUST NOT be committed.
+# Naming convention: run-YYYY-MM-DD-*.md, realtime-YYYY-MM-DD-*.md,
+# full-reissue-YYYY-MM-DD-*.md, text-only-reissue-YYYY-MM-DD-*.md.
+# Files matching these patterns contain user-specific real-world
+# data (URLs, IDs, timestamps, audio durations) that the privacy
+# scan would reject. The skill repositories only carry TEMPLATE
+# versions of these docs (without real date stamps); every dated
+# log stays in the user's local notebook, OUTSIDE this repo.
+# If you accidentally created one in here, delete it before commit.
+# See CONTRIBUTING.md § "Privacy is non-negotiable".

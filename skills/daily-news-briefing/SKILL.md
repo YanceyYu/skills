@@ -24,11 +24,11 @@ description: "Daily AI + Finance news briefing: search, TTS, Feishu delivery. Co
 - 定时 cron 任务触发
 - 用户请求"资讯简报"、"新闻简报"、"每日简报"
 
-📎 **2026-08-07 加长版第六样本（1548 中文字 → 7:38，下限 3.38 c/s）+ cls 首页"投资日历/板块行情/4 行指数"三大数据区首样本验证 + A 股时间标签坑 + 数值密集稿容差修正**见 `references/run-2026-08-07-long-briefing.md`。
-📎 **2026-08-13 加长版第八样本（1681 中文字 → 8:15，下限 3.39 c/s 与 08-07 几乎重合）+ cls 首页"头条"区含真实可点击 URL（snapshot-only 路径，**无需 `__NEXT_DATA__` JSON 解析**）+ 1681 字数值密集稿跑出 8:15 的合规性 / 偏长取舍启示**见 `references/run-2026-08-13-long-briefing.md`。
-📎 **2026-08-11 加长版第七样本（1682 中文字 → 7:05，数值密集稿上沿 3.95 c/s）+ 4 站 snapshot-only 路径第三次确认**——本轮所有现有路径正常工作，无新坑；仅在数值密集稿速率区间上沿微调 0.05 c/s。
-📎 **2026-08-05 实时增量核验、市场时间标签、数值密集稿实测与可运行审计脚本**见 `references/realtime-long-briefing-2026-08-05.md` 和 `scripts/audit_tts_script.py`。
-📎 **2026-08-12 实战记录：Tavily 单次重试后降级、WallStreetCN URL 重提取、财联社 ID 核验、CJK 字数压缩与最终 `afinfo` 质检**见 `references/realtime-run-2026-08-12.md`。
+📎 **加长版第六样本（数值密集稿，1548 中文字 → 7:38，下限 3.38 c/s）+ cls 首页"投资日历/板块行情/4 行指数"三大数据区首样本验证 + A 股时间标签坑 + 数值密集稿容差修正**见 `references/sample-long-briefing-numeric-heavy.md`。
+📎 **加长版第八样本（1681 中文字 → 8:15，下限 3.39 c/s）+ cls 首页"头条"区含真实可点击 URL（snapshot-only 路径，**无需 `__NEXT_DATA__` JSON 解析**）+ 1681 字数值密集稿跑出 8:15 的合规性 / 偏长取舍启示**见 `references/sample-long-briefing-overrun.md`。
+📎 **加长版第七样本（1682 中文字 → 7:05，数值密集稿上沿 3.95 c/s）+ 4 站 snapshot-only 路径第三次确认**——本轮所有现有路径正常工作，无新坑；仅在数值密集稿速率区间上沿微调 0.05 c/s。
+📎 **实时增量核验、市场时间标签、数值密集稿实测与可运行审计脚本**见 `references/sample-realtime-briefing.md` 和 `scripts/audit_tts_script.py`。
+📎 **实战记录：Tavily 单次重试后降级、WallStreetCN URL 重提取、财联社 ID 核验、CJK 字数压缩与最终 `afinfo` 质检**见 `references/sample-realtime-tavily-fallback.md`。
 📎 **2026-08-12 skill 维护模式（路径锚点 + 配套脚本 cron wrapper + 从 cron output 恢复 prompt）** 三个可复用模式见 `references/maintenance-patterns.md`。**适用所有用户本地 skill 的编辑/扩展场景**，不限于本 skill。
 
 ## 工作流程
@@ -496,8 +496,8 @@ terminal 的 `tirith:invalid_host_chars` 安全扫描会把 hostname regex 中�
 
 📎 短版简报的字数、融资/资本开支区分、URL 与 TTS 质检案例见 `references/short-briefing-quality-control-2026-07-14.md`。
 📎 **短版压缩（→200 字）与加长版扩写（→1200-1500 字 / 5+ 分钟）的双向工艺、Edge TTS 4.84 c/s 速率公式、容差区间、"加长版变体"触发判断矩阵**见 `references/script-length-tuning-2026-07-25.md`。
-📎 **纯文本补发版变体（2026-07-27 首样本）**：与 TTS 版的差异对照表、输出格式模板、3 站 snapshot-only 降级路径、财联社/华尔街见闻/36 氪三站价值判断、"补发"任务特有的任务总结块写法见 `references/text-only-reissue-2026-07-27.md`。
-📎 **完整版补发版变体（2026-07-27 首样本，"补发"+ 要链接 + 要语音）**：与纯文本补发版的差异对照、`__NEXT_DATA__` JSON 提取 cls.cn / wallstreetcn 的实操模板（含 36kr 失败兜底）、用户对"链接不可点击"和"无语音"两大 bug 反馈的预防清单、完整版工具预算分配 ≤8 次的约束见 `references/full-reissue-2026-07-27.md`。
+📎 **纯文本补发版变体（2026-07-27 首样本）**：与 TTS 版的差异对照表、输出格式模板、3 站 snapshot-only 降级路径、财联社/华尔街见闻/36 氪三站价值判断、"补发"任务特有的任务总结块写法见 `references/reissue-text-only.md`。
+📎 **完整版补发版变体（2026-07-27 首样本，"补发"+ 要链接 + 要语音）**：与纯文本补发版的差异对照、`__NEXT_DATA__` JSON 提取 cls.cn / wallstreetcn 的实操模板（含 36kr 失败兜底）、用户对"链接不可点击"和"无语音"两大 bug 反馈的预防清单、完整版工具预算分配 ≤8 次的约束见 `references/reissue-full-version.md`。
 
 **Tavily retry and fallback:** When the required Tavily search script reports missing credentials, perform the requested single retry, then immediately switch to public-source browsing. In the final brief, disclose the fallback briefly rather than claiming Tavily results. Do not repeat identical failed calls beyond that retry.
 

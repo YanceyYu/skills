@@ -38,15 +38,15 @@ User drops `book_root/<book-title>/source.pdf` (or `.epub`). Output lands in `au
    - Selected book is `candidates[i]`.
    - If selected book already produced a chapter today (check `last_produced_date` in progress.json) → this tick is silent / no-op for the day.
 3. **Acquire lock.** Write `audio_root/<book>/.lock`. If lock exists and is fresh (< 4 minutes old), abort this tick. If stale, take over.
-3. **Genre probe** (first run only). LLM classifies the book into `non-fiction` / `fiction-biography` / `lyrical` and writes `<book>.metadata.json`.
-4. **Extract & split.** Parse the ebook into chapters. PDF: try `pdftotext` first; if avg < 100 字/页 → OCR via `tesseract` (zh). EPUB: parse `nav.xhtml` / `toc.ncx`. If chapter detection fails, LLM scans the first ~5 pages to find chapter headings.
-5. **Pick next segment.** Read `<book>.progress.json` → resume from `last_chapter + 1, segment 0`. Estimate remaining daily quota (≈ 20 min target − already-produced today). Continue chapter-by-chapter until quota fills or book completes.
-6. **Summarize.** Send chapter text + genre-specific prompt (see `templates/prompts.md`) to the LLM. Hard rules: 400-1500 字 adaptive; verbatim quotes ≤ 3; markdown forbidden; digits spoken as 中文; opening禁用 "此外/综上"; closing hook required.
-7. **Force-split long output.** If summary > 15 min TTS estimate → split on sentence boundaries into ≤15 min segments. Each segment is independently summarized (not just truncated) for TTS continuity.
-8. **Synthesize.** Edge TTS (`zh-CN-XiaoxiaoNeural`) renders each segment to MP3. Verify with `afinfo` and report byte/duration.
-9. **Write outputs.** Name audio `<book-slug>_第<NN>章_<chapter-title-slug>.mp3` (e.g. `底层逻辑_第01章_是非对错的底层逻辑.mp3`). `<NN>` is zero-padded for stable sort. The number is the **book chapter number** (skips prologue/TOC/序言/前言/简介/致谢 — only counts substantive chapters), `<chapter-title-slug>` is the original chapter title slugified. Append entry to `transcript.json` (segment → `{start_sec, text}`). Move progress pointer. Append JSONL line to `run.log`. Drop `.lock`.
-9. **Deliver.** Compose Feishu card (see Delivery section) and post to Home channel. Each chapter MP3 attached as `MEDIA:...`. Card includes progress bar `已完成 N/总章`.
-10. **Save transcript to Obsidian.** Mirror the chapter summary text into the user's Obsidian vault at `学习/听书/<book_title>/<chapter_title>.md` so the user can grep/review later without playing audio. Use `scripts/save_to_obsidian.sh` — see "Obsidian sync" section for details. This step runs after Feishu delivery; failure here does NOT block delivery (best-effort).
+4. **Genre probe** (first run only). LLM classifies the book into `non-fiction` / `fiction-biography` / `lyrical` and writes `<book>.metadata.json`.
+5. **Extract & split.** Parse the ebook into chapters. PDF: try `pdftotext` first; if avg < 100 字/页 → OCR via `tesseract` (zh). EPUB: parse `nav.xhtml` / `toc.ncx`. If chapter detection fails, LLM scans the first ~5 pages to find chapter headings.
+6. **Pick next segment.** Read `<book>.progress.json` → resume from `last_chapter + 1, segment 0`. Estimate remaining daily quota (≈ 20 min target − already-produced today). Continue chapter-by-chapter until quota fills or book completes.
+7. **Summarize.** Send chapter text + genre-specific prompt (see `templates/prompts.md`) to the LLM. Hard rules: 400-1500 字 adaptive; verbatim quotes ≤ 3; markdown forbidden; digits spoken as 中文; opening禁用 "此外/综上"; closing hook required.
+8. **Force-split long output.** If summary > 15 min TTS estimate → split on sentence boundaries into ≤15 min segments. Each segment is independently summarized (not just truncated) for TTS continuity.
+9. **Synthesize.** Edge TTS (`zh-CN-XiaoxiaoNeural`) renders each segment to MP3. Verify with `afinfo` and report byte/duration.
+10. **Write outputs.** Name audio `<book-slug>_第<NN>章_<chapter-title-slug>.mp3` (e.g. `底层逻辑_第01章_是非对错的底层逻辑.mp3`). `<NN>` is zero-padded for stable sort. The number is the **book chapter number** (skips prologue/TOC/序言/前言/简介/致谢 — only counts substantive chapters), `<chapter-title-slug>` is the original chapter title slugified. Append entry to `transcript.json` (segment → `{start_sec, text}`). Move progress pointer. Append JSONL line to `run.log`. Drop `.lock`.
+11. **Deliver.** Compose Feishu card (see Delivery section) and post to Home channel. Each chapter MP3 attached as `MEDIA:...`. Card includes progress bar `已完成 N/总章`.
+12. **Save transcript to Obsidian.** Mirror the chapter summary text into the user's Obsidian vault at `学习/听书/<book_title>/<chapter_title>.md` so the user can grep/review later without playing audio. Use `scripts/save_to_obsidian.sh` — see "Obsidian sync" section for details. This step runs after Feishu delivery; failure here does NOT block delivery (best-effort).
 
 ## Obsidian sync (always-on, best-effort)
 
@@ -89,6 +89,7 @@ Every chapter save triggers a rebuild of `学习/听书/听书.md` via `scripts/
 | Chapter text empty after extraction | Mark chapter `skipped`, advance to next, log warning. |
 | Book produces 0 segments for 3 consecutive days | Transition to `dead-letter` state. Stop auto-scanning for 7 days. Emit one Feishu alert. After 7 days, retry once. |
 | Lock file stale > 4 min | Assume previous tick crashed; take over after logging a warning. |
+| **Provider fully unavailable** (LLM API returns 429 / 5xx / connection error for ALL configured providers — primary + fallback) | Detect at the first summarizer call: if retry budget (2× with 10s/30s backoff, per the single-chapter policy) is exhausted AND the error is a provider-level failure (HTTP 429/5xx, `ConnectionError`, `Timeout`, `RuntimeError: HTTP 429`, etc.) rather than a per-chapter issue (bad text, empty extraction), treat the whole tick as **silent** — emit `[SILENT]` and write a single-line warning to `run.log`. Do NOT raise to the scheduler; do NOT emit a Feishu failure card. Next tick (24h later) will retry automatically. This is a class-A failure (infrastructure), distinct from class-B (single-chapter content) — they must not share the same escalation path. |
 
 ## Delivery format (Feishu card)
 

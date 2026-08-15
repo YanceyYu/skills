@@ -100,7 +100,7 @@ pip install edge-tts
 export TAVILY_API_KEY="tvly-..."
 ```
 
-`bash skills/daily-news-briefing/scripts/preflight.sh` 会检查依赖。
+> **依赖检查**：本 skill 没有 `preflight.sh`——依赖是 LLM 调用 + Edge TTS + feishu 投递。`summary-audiobook` 的 `preflight.sh` 不适用于本 skill。第一次 cron tick 跑时如发现缺依赖，按错误提示补装即可。
 
 ## 详细文档
 

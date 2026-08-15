@@ -44,8 +44,9 @@ PROMPT='你是 summary-audiobook skill 的每日 6:30 cron tick 执行 agent。
 
 如果所有书今天都已产出过 → silent 退出，不投递任何内容。'
 
-hermes cron create "30 6 * * *" \
+hermes cron create \
   --name "summary-audiobook daily tick" \
+  --schedule "30 6 * * *" \
   --deliver origin \
   --skill summary-audiobook \
   "$PROMPT"
